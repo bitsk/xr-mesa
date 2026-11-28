@@ -1,0 +1,28 @@
+From: bits <bigbits@hackx.cc>
+Date: Sun, 29 Nov 2026 02:30:18 +0800
+Subject: [PATCH] tu: sleep between blocking query availability checks
+
+Wait for the GPU without repeatedly polling the monotonic clock. Keep
+the ready fast path and leave nonblocking result requests untouched.
+
+--- a/src/freedreno/vulkan/tu_query_pool.cc
++++ b/src/freedreno/vulkan/tu_query_pool.cc
+@@ -624,9 +624,17 @@
+    struct query_slot *slot = slot_address(pool, query);
+    uint64_t abs_timeout = os_time_get_absolute_timeout(
+          WAIT_TIMEOUT * NSEC_PER_SEC);
+-   while(os_time_get_nano() < abs_timeout) {
++   /* A completed query takes the immediate path. For an outstanding query,
++    * give the CPU back to the scheduler between availability checks.
++    * Keep the deadline absolute even if a sleep is interrupted.
++    */
++   for (;;) {
+       if (query_is_available(slot))
+          return VK_SUCCESS;
++      const uint64_t now = os_time_get_nano();
++      if (now >= abs_timeout)
++         break;
++      os_time_nanosleep_until(MIN2(now + 50 * 1000, abs_timeout));
+    }
+    return vk_error(device, VK_TIMEOUT);
+ }

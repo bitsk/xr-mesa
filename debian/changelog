@@ -1,3 +1,9 @@
+mesa-xr (26.3.0+xr6) unstable; urgency=medium
+
+  * Yield the CPU while waiting for GPU query availability.
+
+ -- bits <bigbits@hackx.cc>  Sun, 29 Nov 2026 02:30:18 +0800
+
 mesa-xr (26.3.0+xr5) unstable; urgency=medium
 
   * Advertise normalized two-channel fragment density maps supported by
