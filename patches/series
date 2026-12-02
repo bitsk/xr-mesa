@@ -1,3 +1,4 @@
 0001-freedreno-add-explicit-A081-display-and-render-devic.patch
 0002-freedreno-support-R8G8-UNORM-density-maps.patch
 0003-freedreno-yield-while-waiting-for-query-availability.patch
+0004-freedreno-preserve-peak-density-within-each-gmem-bin.patch
